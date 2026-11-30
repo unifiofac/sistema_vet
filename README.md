@@ -1,4 +1,6 @@
 # Sistema Veterinário
+## Integrantes: rafael rosa vieira, guilherme dos santos alves, joão pedro veiga manosso, álvaro henrique de moraes cruz, francisco javier gomez cervantes. ##
+
 
 Sistema de gestão de clínica veterinária (Projeto Integrador).
 
@@ -72,5 +74,6 @@ Sem `JDBC_DATABASE_URL`, o backend usa H2 em arquivo. `SEED_DEMO=true` com `SEED
 
 ## Diagrama de classes
 
+<img width="606" height="863" alt="image" src="https://github.com/user-attachments/assets/53bec0f5-ddcd-48c9-be53-a2c74ae1383e" />
 
 Os usuários (Cliente, Veterinário e Recepcionista) têm também a senha, guardada como hash BCrypt. A Recepcionista opera o sistema e não se relaciona com as outras entidades. A Auditoria guarda só o tipo e o id do usuário, o método, o caminho e o resultado.
