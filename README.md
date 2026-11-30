@@ -1,169 +1,76 @@
 # Sistema Veterinário
 
-- `vet-backend/` — API em Spring Boot (login com JWT, CRUD de clientes, pacientes, veterinários, recepcionistas, agendamentos e folgas, prontuário, auditoria, dashboard e chat com IA via Gemini)
-- `vet-frontend/` — Angular 22 com NgModules (`standalone: false`), roteamento, SSR desligado e Angular Material
-- `vet-backend/postman/` — coleção Postman (o login guarda o token sozinho)
+Sistema de gestão de clínica veterinária (Projeto Integrador).
+
+- `vet-backend/`: API Spring Boot 4 (Java 21), JWT, PostgreSQL, chat de IA com Gemini
+- `vet-frontend/`: Angular 22 com NgModules (`standalone: false`), roteamento, SSR desligado e Angular Material
+- `vet-backend/postman/`: coleção Postman
+
+## Acesso para teste
+
+- Site: https://vetsoft-clinica.netlify.app
+- API: https://vet-backend-ogo1.onrender.com/api/health
+
+| Perfil | E-mail | Senha | Caso nao funcione alguma senha entrar em contato com o email do admin.
+|---|---|---|
+| Admin | `rafaelrosavieira4@gmail.com` | `Rafa26032304` |
+| Veterinário | `guilhermevet@gmail.com` | `gui123` |
+| Recepcionista | `javiercubano@gmail.com` | `cubano123` |
+| Cliente | `alvarocruz@gmail.com` | `alvaro123` |
+| Cliente | `jotape@gmail.com` | `jotape123` |
+
+
+A hospedagem gratuita "dorme" após 15 minutos parada: a primeira abertura pode levar cerca de 1 minuto.
+Não há cadastro público: os usuários são criados por dentro do sistema, em Veterinários, Recepcionistas e Clientes.
+
+## Perfis
+
+- **Veterinário:** tudo. Registra atendimento (diagnóstico e prescrição), exclui registros, cadastra veterinários, recepcionistas e folgas, vê a auditoria e usa a IA.
+- **Recepcionista:** cadastra e edita clientes, pacientes e agendamentos. Não exclui, não registra atendimento e não usa a IA.
+- **Cliente:** vê os próprios pets e consultas e cancela as que ainda vão acontecer.
+
+## Funcionalidades
+
+- **Recepção** (`/app/recepcao`): busca o cliente, mostra os dados dele e dos pacientes, lista os veterinários com horários livres e confirma o agendamento.
+- **Agenda:** segunda a sábado, 08:00 às 18:00, de 30 em 30 minutos, com expediente e folgas por veterinário. O servidor impede dois pacientes com o mesmo veterinário no mesmo horário, dois horários iguais para o mesmo paciente e datas passadas.
+- **Atendimentos:** prontuário com diagnóstico, prescrição e observações.
+- **Dashboard:** 4 indicadores, pacientes por espécie e próximos agendamentos.
+- **CRUD completo** de clientes, pacientes, veterinários, recepcionistas, agendamentos e folgas, com busca e paginação.
+- **Segurança:** senhas com BCrypt, troca de senha, validação de CPF e telefone, auditoria de criações, alterações e exclusões, limite de requisições por IP.
+
+Fluxo de teste: cadastrar cliente, cadastrar paciente, agendar na Recepção, registrar o atendimento como veterinário e conferir no painel do cliente.
 
 ## Rodar localmente
 
-**Backend** (JDK 21 ou superior):
-
 ```bash
 cd vet-backend
-export GEMINI_API_KEY=sua-chave
-export GEMINI_MODEL=nome-do-modelo
-export JWT_SECRET=um-texto-aleatorio-com-mais-de-32-caracteres
-export ADMIN_EMAIL=voce@email.com        # só no primeiro start, com o banco vazio
-export ADMIN_SENHA=uma-senha-forte       # mínimo 8 caracteres
+export GEMINI_API_KEY=sua-chave GEMINI_MODEL=nome-do-modelo
+export JWT_SECRET=texto-aleatorio-com-mais-de-32-caracteres
+export ADMIN_EMAIL=voce@email.com ADMIN_SENHA=senha-forte-8-ou-mais
 ./mvnw spring-boot:run
+
+cd ../vet-frontend
+npm install && npm start   # http://localhost:4200
 ```
 
-No Windows (PowerShell) use `$env:GEMINI_API_KEY="..."` no lugar de `export`.
-Para ver o sistema com dados de exemplo: `SEED_DEMO=true` e `SEED_SENHA=outra-senha` (cria Dr. Carlos,
-Maria e João com 3 pets). Use só para demonstração.
+Sem `JDBC_DATABASE_URL`, o backend usa H2 em arquivo. `SEED_DEMO=true` com `SEED_SENHA` cria dados de exemplo.
 
-**Frontend:**
+## Variáveis do backend
 
-```bash
-cd vet-frontend
-npm install
-npm start          # http://localhost:4200 — o proxy.conf.json encaminha /api para localhost:8080
-```
+| Variável | Para quê |
+|---|---|
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | IA (`GEMINI_MODEL_RESERVA` é opcional) |
+| `JWT_SECRET` | assinatura dos tokens, mínimo 32 caracteres |
+| `CORS_ORIGINS` | URL do frontend, sem barra no final |
+| `JDBC_DATABASE_URL`, `DB_USER`, `DB_PASSWORD` | PostgreSQL |
+| `ADMIN_EMAIL`, `ADMIN_SENHA`, `ADMIN_CRMV` | primeiro veterinário, com o banco vazio |
 
-## Variáveis de ambiente do backend
+## Publicação
 
-| Variável | Obrigatória | Para quê |
-|---|---|---|
-| `GEMINI_API_KEY` | sim | chave do Gemini (nunca vai para o Git nem para o frontend) |
-| `GEMINI_MODEL` | sim | modelo do Gemini; `GEMINI_MODEL_RESERVA` é opcional |
-| `JWT_SECRET` | sim | assina os tokens de login; mínimo 32 caracteres aleatórios |
-| `CORS_ORIGINS` | em produção | URL(s) do frontend, separadas por vírgula (ex.: `https://meu-vet.netlify.app`) |
-| `JDBC_DATABASE_URL`, `DB_USER`, `DB_PASSWORD` | em produção | PostgreSQL. Sem isso usa H2 em arquivo (`data/vetdb`), que **some** em hospedagem sem disco persistente |
-| `ADMIN_EMAIL`, `ADMIN_SENHA`, `ADMIN_NOME`, `ADMIN_CRMV` | no 1º acesso | cria o primeiro veterinário quando o banco está vazio |
-| `PORT` | automática | a hospedagem define; o padrão é 8080 |
-| `LIMITE_LOGIN`, `LIMITE_IA` | não | requisições por minuto por IP (padrão 10 e 20) |
-
-## Publicar
-
-1. **Banco:** crie um PostgreSQL na hospedagem e copie a URL no formato JDBC (`jdbc:postgresql://host:5432/banco`).
-2. **Backend:** crie um serviço Docker apontando para a pasta `vet-backend` (há um `Dockerfile`). Cadastre as variáveis acima.
-   Teste em `https://SEU-BACKEND/api/health` (deve responder `{"status":"ok"}`).
-3. **Frontend:** edite `vet-frontend/src/environments/environment.ts` com a URL do backend e publique:
-   - build: `npm ci && npm run build`
-   - pasta publicada: `dist/vet-frontend/browser`
-   - o arquivo `public/_redirects` (Netlify/Cloudflare Pages) e o `vercel.json` já enviam todas as rotas para o `index.html`.
-4. Volte ao backend e coloque a URL do frontend em `CORS_ORIGINS`.
-5. Entre com o `ADMIN_EMAIL`/`ADMIN_SENHA`, cadastre clientes e pacientes. Depois pode apagar `ADMIN_SENHA` das variáveis.
-
-## Como o acesso funciona
-
-- Login em `POST /api/auth/login` devolve um token (12 h). O frontend envia `Authorization: Bearer ...`.
-- **Veterinário:** tudo, inclusive excluir registros, registrar atendimentos (diagnóstico e prescrição), cadastrar veterinários, recepcionistas e folgas/férias, ver a auditoria e usar o chat de IA.
-- **Recepcionista:** cadastra e edita clientes, pacientes e agendamentos; consulta veterinários, recepcionistas e folgas. Não exclui, não registra atendimento, não vê a auditoria e não usa a IA.
-- **Cliente:** vê somente os próprios pets e as próprias consultas (e pode cancelar as que ainda vão acontecer). O servidor decide pelo token, não por um id enviado.
-- **Senha:** todo usuário troca a própria senha em "Alterar senha" (`POST /api/auth/senha`, exige a senha atual). Quem esqueceu a senha pede para o veterinário (ou a recepção, no caso de cliente) redefinir: basta editar o cadastro e preencher o campo senha. Não há recuperação por e-mail porque o projeto não tem servidor de e-mail.
-- **Auditoria:** toda criação, alteração e exclusão (POST, PUT, DELETE) grava quem fez, o quê e quando, sem guardar o conteúdo enviado. O veterinário consulta em `/app/auditoria`.
-- **Validação:** CPF é conferido pelos dígitos verificadores e telefone exige DDD; a tela aplica máscara enquanto digita.
-- Login e IA têm limite de requisições por IP.
-
-## Telas (frontend)
-
-Após o login, veterinário e recepcionista entram em `/app`: **Dashboard** (4 indicadores, pacientes por espécie e próximos agendamentos),
-**Agendamentos**, **Pacientes**, **Clientes**, **Veterinários**, **Recepcionistas** (cada um com cadastro, edição e exclusão)
-**Folgas e férias**, e, só para o veterinário, **Atendimentos** (registrar diagnóstico e prescrição ao concluir a consulta; aba Prontuários com o histórico), **Auditoria** e **Assistente IA**.
-Todas as tabelas têm busca e paginação. Cliente entra em `/cliente` (pets, consultas e cancelamento).
-
-**Recepção** (`/app/recepcao`, primeira tela da recepcionista): busca o cliente por nome, CPF, telefone ou e-mail, mostra os dados do cliente e de cada paciente
-(alergias, medicamentos e histórico), lista os veterinários com os horários livres da data escolhida e confirma o agendamento. Mostra também as consultas do paciente e a agenda do dia.
-
-Regras da agenda (validadas no servidor, não só na tela): atendimento de segunda a sábado, das 08:00 às 18:00, em horários de 30 minutos (fuso de Brasília);
-cada veterinário pode ter seu próprio expediente (cadastro do veterinário) e folgas ou férias por período (menu Folgas e férias), que zeram os horários livres e impedem agendar;
-um veterinário não atende dois pacientes no mesmo horário; um paciente não tem duas consultas no mesmo horário; não se agenda horário que já passou;
-consulta cancelada libera o horário. Duas pessoas tentando o mesmo horário ao mesmo tempo também são barradas.
-
-Fluxo principal para testar: cadastrar cliente → cadastrar paciente (escolhendo o dono) → criar agendamento (paciente + veterinário + data/hora)
-→ ver o resultado em Agendamentos e no Dashboard. Dois agendamentos no mesmo horário para o mesmo veterinário são recusados.
-
-## Instruções de acesso para teste (professor)
-
-Informe aqui, na entrega, o endereço publicado e um usuário de teste:
-
-- Endereço: `https://SEU-SITE.netlify.app`
-- E-mail: `________` Senha: `________` (veterinário)
-
-A hospedagem gratuita "dorme" após 15 minutos sem uso: a primeira abertura pode levar cerca de 1 minuto. A tela de login avisa isso.
+- **Banco e backend:** Render (PostgreSQL e serviço Docker, pasta `vet-backend`, health check `/api/health`).
+- **Frontend:** Netlify, base `vet-frontend`, build `npm ci && npm run build`, publicação `dist/vet-frontend/browser`. A URL da API fica em `vet-frontend/src/environments/environment.ts`.
 
 ## Diagrama de classes
 
-```mermaid
-classDiagram
-    class Cliente {
-        Long id
-        String nome
-        String email
-        String telefone
-        String cpf
-        String endereco
-        String senha
-    }
-    class Paciente {
-        Long id
-        String nome
-        String especie
-        String raca
-        Integer idade
-        Double peso
-        String historicoMedico
-        String alergias
-        String medicamentosAtuais
-        LocalDate dataCadastro
-    }
-    class Veterinario {
-        Long id
-        String nome
-        String email
-        String telefone
-        String crmv
-        String especialidade
-        LocalTime inicioExpediente
-        LocalTime fimExpediente
-        String senha
-    }
-    class Recepcionista {
-        Long id
-        String nome
-        String email
-        String telefone
-        String turno
-        String senha
-    }
-    class Agendamento {
-        Long id
-        LocalDateTime dataHora
-        String motivo
-        String status
-        String diagnostico
-        String prescricao
-        String observacoes
-    }
-    class Bloqueio {
-        Long id
-        LocalDate dataInicio
-        LocalDate dataFim
-        String motivo
-    }
-    class Auditoria {
-        Long id
-        LocalDateTime quando
-        String usuario
-        String metodo
-        String caminho
-        int status
-    }
-    Cliente "1" --> "0..*" Paciente : dono de
-    Paciente "1" --> "0..*" Agendamento : tem
-    Veterinario "1" --> "0..*" Agendamento : atende
-    Veterinario "1" --> "0..*" Bloqueio : folga ou férias
-```
 
-A senha é sempre guardada como hash BCrypt. Recepcionista não se relaciona com as outras entidades: ela opera o sistema (cadastros e agendamentos). Auditoria guarda só o identificador do usuário (tipo e id), o método, o caminho e o resultado da requisição.
+Os usuários (Cliente, Veterinário e Recepcionista) têm também a senha, guardada como hash BCrypt. A Recepcionista opera o sistema e não se relaciona com as outras entidades. A Auditoria guarda só o tipo e o id do usuário, o método, o caminho e o resultado.
