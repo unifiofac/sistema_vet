@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'https://SEU-BACKEND.exemplo.com',
+  apiUrl: 'https://vet-backend-ogo1.onrender.com',
 };
