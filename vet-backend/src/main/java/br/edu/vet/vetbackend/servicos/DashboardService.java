@@ -29,7 +29,7 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public DashboardResponse resumo() {
-        LocalDateTime agora = LocalDateTime.now();
+        LocalDateTime agora = AgendaRegras.agora();
         LocalDate hoje = agora.toLocalDate();
 
         Map<String, Long> porEspecie = new LinkedHashMap<>();

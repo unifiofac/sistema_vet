@@ -1,9 +1,9 @@
 import { ENTIDADES } from './entidades';
 
 describe('configuração das entidades', () => {
-  it('cobre as cinco entidades do sistema', () => {
+  it('cobre as entidades do sistema', () => {
     expect(Object.keys(ENTIDADES).sort()).toEqual(
-      ['agendamentos', 'clientes', 'pacientes', 'recepcionistas', 'veterinarios'],
+      ['agendamentos', 'auditoria', 'bloqueios', 'clientes', 'pacientes', 'recepcionistas', 'veterinarios'],
     );
   });
 

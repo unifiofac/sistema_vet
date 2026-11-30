@@ -24,6 +24,12 @@
             @case ('datetime') {
               <input matInput type="datetime-local" [formControlName]="campo.chave" />
             }
+            @case ('date') {
+              <input matInput type="date" [formControlName]="campo.chave" />
+            }
+            @case ('time') {
+              <input matInput type="time" step="1800" [formControlName]="campo.chave" />
+            }
             @case ('number') {
               <input matInput type="number" min="0" [step]="campo.passo ?? '1'" [formControlName]="campo.chave" />
             }
@@ -34,7 +40,11 @@
               }
             }
             @default {
-              <input matInput [type]="campo.tipo" [formControlName]="campo.chave" />
+              @if (campo.mascara) {
+                <input matInput inputmode="numeric" [formControlName]="campo.chave" (input)="aplicarMascara(campo, $event)" />
+              } @else {
+                <input matInput [type]="campo.tipo" [formControlName]="campo.chave" />
+              }
             }
           }
 

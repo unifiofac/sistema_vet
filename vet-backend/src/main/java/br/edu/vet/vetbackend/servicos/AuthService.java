@@ -1,8 +1,11 @@
 package br.edu.vet.vetbackend.servicos;
 
+import br.edu.vet.vetbackend.dto.AlterarSenhaRequest;
 import br.edu.vet.vetbackend.dto.LoginRequest;
 import br.edu.vet.vetbackend.dto.UsuarioResponse;
 import br.edu.vet.vetbackend.excecoes.CredenciaisInvalidasException;
+import br.edu.vet.vetbackend.excecoes.RecursoNaoEncontradoException;
+import br.edu.vet.vetbackend.excecoes.RegraNegocioException;
 import br.edu.vet.vetbackend.repositorios.ClienteRepository;
 import br.edu.vet.vetbackend.repositorios.RecepcionistaRepository;
 import br.edu.vet.vetbackend.repositorios.VeterinarioRepository;
@@ -51,5 +54,40 @@ public class AuthService {
 
         // mesma mensagem para e-mail inexistente e senha errada
         throw new CredenciaisInvalidasException();
+    }
+
+    @Transactional
+    public void alterarSenha(Long id, String tipo, AlterarSenhaRequest req) {
+        switch (tipo) {
+            case "VETERINARIO" -> {
+                var v = veterinarios.findById(id).orElseThrow(this::usuarioNaoEncontrado);
+                conferir(v.getSenha(), req);
+                v.setSenha(encoder.encode(req.novaSenha()));
+            }
+            case "CLIENTE" -> {
+                var c = clientes.findById(id).orElseThrow(this::usuarioNaoEncontrado);
+                conferir(c.getSenha(), req);
+                c.setSenha(encoder.encode(req.novaSenha()));
+            }
+            case "RECEPCIONISTA" -> {
+                var r = recepcionistas.findById(id).orElseThrow(this::usuarioNaoEncontrado);
+                conferir(r.getSenha(), req);
+                r.setSenha(encoder.encode(req.novaSenha()));
+            }
+            default -> throw usuarioNaoEncontrado();
+        }
+    }
+
+    private void conferir(String hashAtual, AlterarSenhaRequest req) {
+        if (!encoder.matches(req.senhaAtual(), hashAtual)) {
+            throw new RegraNegocioException("A senha atual está incorreta.");
+        }
+        if (req.senhaAtual().equals(req.novaSenha())) {
+            throw new RegraNegocioException("A nova senha deve ser diferente da atual.");
+        }
+    }
+
+    private RecursoNaoEncontradoException usuarioNaoEncontrado() {
+        return new RecursoNaoEncontradoException("Usuário não encontrado.");
     }
 }

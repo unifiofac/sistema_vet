@@ -10,6 +10,11 @@
   font-weight: 500;
 }
 
+.busca {
+  width: 100%;
+  max-width: 420px;
+}
+
 .tabela-wrap {
   overflow-x: auto;
   border-radius: 12px;

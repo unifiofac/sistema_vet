@@ -10,7 +10,7 @@ import br.edu.vet.vetbackend.repositorios.ClienteRepository;
 import br.edu.vet.vetbackend.repositorios.PacienteRepository;
 import br.edu.vet.vetbackend.repositorios.RecepcionistaRepository;
 import br.edu.vet.vetbackend.repositorios.VeterinarioRepository;
-import java.time.LocalDate;
+import br.edu.vet.vetbackend.servicos.AgendaRegras;
 import java.time.LocalTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -100,7 +100,9 @@ public class DadosIniciais implements CommandLineRunner {
         a.setPaciente(p);
         a.setVeterinario(v);
         a.setMotivo(motivo);
-        a.setDataHora(LocalDate.now().plusDays(diasAFrente).atTime(LocalTime.of(hora, 0)));
+        java.time.LocalDate dia = AgendaRegras.agora().toLocalDate().plusDays(diasAFrente);
+        if (!AgendaRegras.diaDeAtendimento(dia.getDayOfWeek())) dia = dia.plusDays(1);
+        a.setDataHora(dia.atTime(LocalTime.of(hora, 0)));
         return a;
     }
 

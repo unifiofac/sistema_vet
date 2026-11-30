@@ -40,6 +40,10 @@ export class AuthService {
       );
   }
 
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/api/auth/senha`, { senhaAtual, novaSenha });
+  }
+
   logout(): void {
     this._sessao.set(null);
     try { sessionStorage.removeItem(CHAVE); } catch {}

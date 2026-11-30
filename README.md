@@ -1,6 +1,6 @@
 # Sistema Veterinário
 
-- `vet-backend/` — API em Spring Boot (login com JWT, CRUD de clientes, pacientes, veterinários, recepcionistas e agendamentos, dashboard e chat com IA via Gemini)
+- `vet-backend/` — API em Spring Boot (login com JWT, CRUD de clientes, pacientes, veterinários, recepcionistas, agendamentos e folgas, prontuário, auditoria, dashboard e chat com IA via Gemini)
 - `vet-frontend/` — Angular 22 com NgModules (`standalone: false`), roteamento, SSR desligado e Angular Material
 - `vet-backend/postman/` — coleção Postman (o login guarda o token sozinho)
 
@@ -58,16 +58,28 @@ npm start          # http://localhost:4200 — o proxy.conf.json encaminha /api 
 ## Como o acesso funciona
 
 - Login em `POST /api/auth/login` devolve um token (12 h). O frontend envia `Authorization: Bearer ...`.
-- **Veterinário:** tudo, inclusive excluir registros, cadastrar veterinários/recepcionistas e usar o chat de IA.
-- **Recepcionista:** cadastra e edita clientes, pacientes e agendamentos; consulta veterinários e recepcionistas. Não exclui nem usa a IA.
-- **Cliente:** vê somente os próprios pets. O servidor decide pelo token, não por um id enviado.
+- **Veterinário:** tudo, inclusive excluir registros, registrar atendimentos (diagnóstico e prescrição), cadastrar veterinários, recepcionistas e folgas/férias, ver a auditoria e usar o chat de IA.
+- **Recepcionista:** cadastra e edita clientes, pacientes e agendamentos; consulta veterinários, recepcionistas e folgas. Não exclui, não registra atendimento, não vê a auditoria e não usa a IA.
+- **Cliente:** vê somente os próprios pets e as próprias consultas (e pode cancelar as que ainda vão acontecer). O servidor decide pelo token, não por um id enviado.
+- **Senha:** todo usuário troca a própria senha em "Alterar senha" (`POST /api/auth/senha`, exige a senha atual). Quem esqueceu a senha pede para o veterinário (ou a recepção, no caso de cliente) redefinir: basta editar o cadastro e preencher o campo senha. Não há recuperação por e-mail porque o projeto não tem servidor de e-mail.
+- **Auditoria:** toda criação, alteração e exclusão (POST, PUT, DELETE) grava quem fez, o quê e quando, sem guardar o conteúdo enviado. O veterinário consulta em `/app/auditoria`.
+- **Validação:** CPF é conferido pelos dígitos verificadores e telefone exige DDD; a tela aplica máscara enquanto digita.
 - Login e IA têm limite de requisições por IP.
 
 ## Telas (frontend)
 
 Após o login, veterinário e recepcionista entram em `/app`: **Dashboard** (4 indicadores, pacientes por espécie e próximos agendamentos),
 **Agendamentos**, **Pacientes**, **Clientes**, **Veterinários**, **Recepcionistas** (cada um com cadastro, edição e exclusão)
-e **Assistente IA** (só veterinário). Cliente entra em `/cliente`.
+**Folgas e férias**, e, só para o veterinário, **Atendimentos** (registrar diagnóstico e prescrição ao concluir a consulta; aba Prontuários com o histórico), **Auditoria** e **Assistente IA**.
+Todas as tabelas têm busca e paginação. Cliente entra em `/cliente` (pets, consultas e cancelamento).
+
+**Recepção** (`/app/recepcao`, primeira tela da recepcionista): busca o cliente por nome, CPF, telefone ou e-mail, mostra os dados do cliente e de cada paciente
+(alergias, medicamentos e histórico), lista os veterinários com os horários livres da data escolhida e confirma o agendamento. Mostra também as consultas do paciente e a agenda do dia.
+
+Regras da agenda (validadas no servidor, não só na tela): atendimento de segunda a sábado, das 08:00 às 18:00, em horários de 30 minutos (fuso de Brasília);
+cada veterinário pode ter seu próprio expediente (cadastro do veterinário) e folgas ou férias por período (menu Folgas e férias), que zeram os horários livres e impedem agendar;
+um veterinário não atende dois pacientes no mesmo horário; um paciente não tem duas consultas no mesmo horário; não se agenda horário que já passou;
+consulta cancelada libera o horário. Duas pessoas tentando o mesmo horário ao mesmo tempo também são barradas.
 
 Fluxo principal para testar: cadastrar cliente → cadastrar paciente (escolhendo o dono) → criar agendamento (paciente + veterinário + data/hora)
 → ver o resultado em Agendamentos e no Dashboard. Dois agendamentos no mesmo horário para o mesmo veterinário são recusados.
@@ -79,7 +91,7 @@ Informe aqui, na entrega, o endereço publicado e um usuário de teste:
 - Endereço: `https://SEU-SITE.netlify.app`
 - E-mail: `________` Senha: `________` (veterinário)
 
-A primeira abertura pode levar cerca de 1 minuto se a hospedagem gratuita estiver "dormindo".
+A hospedagem gratuita "dorme" após 15 minutos sem uso: a primeira abertura pode levar cerca de 1 minuto. A tela de login avisa isso.
 
 ## Diagrama de classes
 
@@ -113,6 +125,8 @@ classDiagram
         String telefone
         String crmv
         String especialidade
+        LocalTime inicioExpediente
+        LocalTime fimExpediente
         String senha
     }
     class Recepcionista {
@@ -128,10 +142,28 @@ classDiagram
         LocalDateTime dataHora
         String motivo
         String status
+        String diagnostico
+        String prescricao
+        String observacoes
+    }
+    class Bloqueio {
+        Long id
+        LocalDate dataInicio
+        LocalDate dataFim
+        String motivo
+    }
+    class Auditoria {
+        Long id
+        LocalDateTime quando
+        String usuario
+        String metodo
+        String caminho
+        int status
     }
     Cliente "1" --> "0..*" Paciente : dono de
     Paciente "1" --> "0..*" Agendamento : tem
     Veterinario "1" --> "0..*" Agendamento : atende
+    Veterinario "1" --> "0..*" Bloqueio : folga ou férias
 ```
 
-A senha é sempre guardada como hash BCrypt. Recepcionista não se relaciona com as outras entidades: ela opera o sistema (cadastros e agendamentos).
+A senha é sempre guardada como hash BCrypt. Recepcionista não se relaciona com as outras entidades: ela opera o sistema (cadastros e agendamentos). Auditoria guarda só o identificador do usuário (tipo e id), o método, o caminho e o resultado da requisição.

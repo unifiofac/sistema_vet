@@ -36,7 +36,9 @@ export class Login {
     this.auth.login(email.trim(), senha).subscribe({
       next: usuario => {
         this.carregando.set(false);
-        this.router.navigate([usuario.tipo === 'cliente' ? '/cliente' : '/app']);
+        this.router.navigate([
+          usuario.tipo === 'cliente' ? '/cliente' : usuario.tipo === 'recepcionista' ? '/app/recepcao' : '/app',
+        ]);
       },
       error: (e: HttpErrorResponse) => {
         this.carregando.set(false);

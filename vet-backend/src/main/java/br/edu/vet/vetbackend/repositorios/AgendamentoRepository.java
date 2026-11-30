@@ -18,6 +18,20 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
 
     boolean existsByVeterinarioIdAndDataHoraAndStatusNotAndIdNot(Long veterinarioId, LocalDateTime dataHora, String status, Long id);
 
+    boolean existsByPacienteIdAndDataHoraAndStatusNot(Long pacienteId, LocalDateTime dataHora, String status);
+
+    boolean existsByPacienteIdAndDataHoraAndStatusNotAndIdNot(Long pacienteId, LocalDateTime dataHora, String status, Long id);
+
+    @EntityGraph(attributePaths = {"veterinario"})
+    List<Agendamento> findByDataHoraGreaterThanEqualAndDataHoraLessThanAndStatusNot(
+            LocalDateTime inicio, LocalDateTime fim, String status);
+
+    @EntityGraph(attributePaths = {"paciente", "veterinario"})
+    List<Agendamento> findByPacienteDonoIdOrderByDataHoraDesc(Long donoId);
+
+    boolean existsByVeterinarioIdAndStatusAndDataHoraGreaterThanEqualAndDataHoraLessThan(
+            Long veterinarioId, String status, LocalDateTime inicio, LocalDateTime fim);
+
     boolean existsByPacienteId(Long pacienteId);
 
     boolean existsByVeterinarioId(Long veterinarioId);

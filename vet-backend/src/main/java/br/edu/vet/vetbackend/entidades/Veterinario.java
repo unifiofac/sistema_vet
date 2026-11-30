@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalTime;
 
 @Entity
 @Table(name = "veterinarios")
@@ -31,6 +32,10 @@ public class Veterinario {
     @Column(length = 60)
     private String especialidade;
 
+    private LocalTime inicioExpediente;
+
+    private LocalTime fimExpediente;
+
     @Column(nullable = false)
     private String senha;
 
@@ -46,6 +51,10 @@ public class Veterinario {
     public void setCrmv(String crmv) { this.crmv = crmv; }
     public String getEspecialidade() { return especialidade; }
     public void setEspecialidade(String especialidade) { this.especialidade = especialidade; }
+    public LocalTime getInicioExpediente() { return inicioExpediente; }
+    public void setInicioExpediente(LocalTime inicioExpediente) { this.inicioExpediente = inicioExpediente; }
+    public LocalTime getFimExpediente() { return fimExpediente; }
+    public void setFimExpediente(LocalTime fimExpediente) { this.fimExpediente = fimExpediente; }
     public String getSenha() { return senha; }
     public void setSenha(String senha) { this.senha = senha; }
 }

@@ -1,4 +1,4 @@
-export type TipoCampo = 'text' | 'email' | 'number' | 'password' | 'select' | 'datetime' | 'textarea';
+export type TipoCampo = 'text' | 'email' | 'number' | 'password' | 'select' | 'datetime' | 'textarea' | 'date' | 'time';
 
 export interface Campo {
   chave: string;
@@ -10,12 +10,13 @@ export interface Campo {
   opcoesDe?: { endpoint: string; rotulo: string };
   passo?: string;
   largura?: 'inteira';
+  mascara?: 'cpf' | 'telefone';
 }
 
 export interface Coluna {
   chave: string;
   titulo: string;
-  formato?: 'dataHora' | 'status' | 'kg' | 'anos';
+  formato?: 'dataHora' | 'data' | 'status' | 'kg' | 'anos';
 }
 
 export interface Entidade {
@@ -24,6 +25,7 @@ export interface Entidade {
   singular: string;
   endpoint: string;
   somenteVeterinarioEscreve?: boolean;
+  somenteLeitura?: boolean;
   colunas: Coluna[];
   campos: Campo[];
 }
@@ -81,8 +83,8 @@ export const ENTIDADES: Record<string, Entidade> = {
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'text', obrigatorio: true, max: 100 },
       { chave: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, max: 100 },
-      { chave: 'telefone', rotulo: 'Telefone', tipo: 'text', max: 20 },
-      { chave: 'cpf', rotulo: 'CPF', tipo: 'text', max: 14 },
+      { chave: 'telefone', rotulo: 'Telefone', tipo: 'text', max: 15, mascara: 'telefone' },
+      { chave: 'cpf', rotulo: 'CPF', tipo: 'text', max: 14, mascara: 'cpf' },
       { chave: 'endereco', rotulo: 'Endereço', tipo: 'text', max: 200, largura: 'inteira' },
       { chave: 'senha', rotulo: 'Senha (mín. 6 caracteres)', tipo: 'password', max: 72 },
     ],
@@ -130,13 +132,17 @@ export const ENTIDADES: Record<string, Entidade> = {
       { chave: 'email', titulo: 'E-mail' },
       { chave: 'crmv', titulo: 'CRMV' },
       { chave: 'especialidade', titulo: 'Especialidade' },
+      { chave: 'inicioExpediente', titulo: 'Entrada' },
+      { chave: 'fimExpediente', titulo: 'Saída' },
     ],
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'text', obrigatorio: true, max: 100 },
       { chave: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, max: 100 },
-      { chave: 'telefone', rotulo: 'Telefone', tipo: 'text', max: 20 },
+      { chave: 'telefone', rotulo: 'Telefone', tipo: 'text', max: 15, mascara: 'telefone' },
       { chave: 'crmv', rotulo: 'CRMV', tipo: 'text', obrigatorio: true, max: 20 },
       { chave: 'especialidade', rotulo: 'Especialidade', tipo: 'text', max: 60 },
+      { chave: 'inicioExpediente', rotulo: 'Início do expediente (vazio = 08:00)', tipo: 'time' },
+      { chave: 'fimExpediente', rotulo: 'Fim do expediente (vazio = 18:00)', tipo: 'time' },
       { chave: 'senha', rotulo: 'Senha (mín. 6 caracteres)', tipo: 'password', max: 72 },
     ],
   },
@@ -155,9 +161,49 @@ export const ENTIDADES: Record<string, Entidade> = {
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'text', obrigatorio: true, max: 100 },
       { chave: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, max: 100 },
-      { chave: 'telefone', rotulo: 'Telefone', tipo: 'text', max: 20 },
+      { chave: 'telefone', rotulo: 'Telefone', tipo: 'text', max: 15, mascara: 'telefone' },
       { chave: 'turno', rotulo: 'Turno', tipo: 'text', max: 20 },
       { chave: 'senha', rotulo: 'Senha (mín. 6 caracteres)', tipo: 'password', max: 72 },
     ],
+  },
+  bloqueios: {
+    chave: 'bloqueios',
+    titulo: 'Folgas e férias',
+    singular: 'folga',
+    endpoint: '/api/bloqueios',
+    somenteVeterinarioEscreve: true,
+    colunas: [
+      { chave: 'nomeVeterinario', titulo: 'Veterinário' },
+      { chave: 'dataInicio', titulo: 'De', formato: 'data' },
+      { chave: 'dataFim', titulo: 'Até', formato: 'data' },
+      { chave: 'motivo', titulo: 'Motivo' },
+    ],
+    campos: [
+      {
+        chave: 'veterinarioId',
+        rotulo: 'Veterinário',
+        tipo: 'select',
+        obrigatorio: true,
+        opcoesDe: { endpoint: '/api/veterinarios', rotulo: 'nome' },
+      },
+      { chave: 'dataInicio', rotulo: 'Primeiro dia', tipo: 'date', obrigatorio: true },
+      { chave: 'dataFim', rotulo: 'Último dia', tipo: 'date', obrigatorio: true },
+      { chave: 'motivo', rotulo: 'Motivo', tipo: 'text', max: 100, largura: 'inteira' },
+    ],
+  },
+  auditoria: {
+    chave: 'auditoria',
+    titulo: 'Auditoria',
+    singular: 'registro',
+    endpoint: '/api/auditoria',
+    somenteLeitura: true,
+    colunas: [
+      { chave: 'quando', titulo: 'Quando', formato: 'dataHora' },
+      { chave: 'usuario', titulo: 'Usuário' },
+      { chave: 'metodo', titulo: 'Ação' },
+      { chave: 'caminho', titulo: 'Recurso' },
+      { chave: 'status', titulo: 'Resultado' },
+    ],
+    campos: [],
   },
 };

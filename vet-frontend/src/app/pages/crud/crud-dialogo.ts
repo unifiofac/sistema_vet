@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { forkJoin, of } from 'rxjs';
 import { Campo, Entidade } from '../../shared/entidades';
 import { CrudService, Registro } from '../../services/crud';
+import { mascararCpf, mascararTelefone, validarCpf, validarTelefone } from '../../shared/mascaras';
 
 export interface DadosDialogo {
   entidade: Entidade;
@@ -62,6 +63,8 @@ export class CrudDialogo {
     if (campo.tipo === 'number') validadores.push(Validators.min(0));
     if (campo.max && campo.tipo !== 'number') validadores.push(Validators.maxLength(campo.max));
     if (campo.tipo === 'password') validadores.push(Validators.minLength(6));
+    if (campo.mascara === 'cpf') validadores.push(validarCpf);
+    if (campo.mascara === 'telefone') validadores.push(validarTelefone);
     return new FormControl(this.valorInicial(campo), validadores);
   }
 
@@ -70,6 +73,8 @@ export class CrudDialogo {
     if (!reg || campo.tipo === 'password') return campo.tipo === 'select' ? null : '';
     const v = reg[campo.chave];
     if (v === null || v === undefined) return campo.tipo === 'select' || campo.tipo === 'number' ? null : '';
+    if (campo.mascara === 'cpf') return mascararCpf(String(v));
+    if (campo.mascara === 'telefone') return mascararTelefone(String(v));
     return campo.tipo === 'datetime' ? String(v).slice(0, 16) : v;
   }
 
@@ -80,8 +85,19 @@ export class CrudDialogo {
     if (erros['email']) return 'E-mail inválido';
     if (erros['min']) return 'Não pode ser negativo';
     if (erros['minlength']) return 'Mínimo de 6 caracteres';
+    if (erros['cpf']) return 'CPF inválido';
+    if (erros['telefone']) return 'Telefone inválido. Use DDD + número';
     if (erros['maxlength']) return `Máximo de ${campo.max} caracteres`;
     return 'Valor inválido';
+  }
+
+  aplicarMascara(campo: Campo, evento: Event) {
+    const entrada = evento.target as HTMLInputElement;
+    const formatado = campo.mascara === 'cpf' ? mascararCpf(entrada.value) : mascararTelefone(entrada.value);
+    if (formatado !== entrada.value) {
+      entrada.value = formatado;
+    }
+    this.form.get(campo.chave)!.setValue(formatado);
   }
 
   salvar() {

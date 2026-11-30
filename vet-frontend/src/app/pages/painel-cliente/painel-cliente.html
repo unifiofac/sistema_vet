@@ -3,6 +3,7 @@
         <h2>🐾 Sistema Veterinário</h2>
         <div class="user-info">
             <span>Olá, {{ auth.usuario()?.nome }}</span>
+            <a href="#" class="btn-logout" (click)="$event.preventDefault(); alterarSenha()">Alterar senha</a>
             <a href="#" class="btn-logout" (click)="$event.preventDefault(); auth.logout()">Sair</a>
         </div>
     </div>
@@ -13,6 +14,38 @@
         <h1>Meus Pets</h1>
         <p>Visualize as informações dos seus animais de estimação</p>
     </header>
+
+    <section class="consultas">
+        <h2>Minhas consultas</h2>
+        @if (erroConsultas()) {
+            <p class="erro-consultas">{{ erroConsultas() }}</p>
+        }
+        @for (c of consultas(); track c['id']) {
+            <div class="consulta-item">
+                <div>
+                    <strong>{{ c['dataHora'] | date: 'dd/MM/yyyy HH:mm' }}</strong>
+                    · {{ c['nomePaciente'] }} com {{ c['nomeVeterinario'] }}
+                    <div class="consulta-motivo">{{ c['motivo'] }}</div>
+                    @if (c['status'] === 'CONCLUIDO' && c['diagnostico']) {
+                        <div class="consulta-prontuario">
+                            <div><b>Diagnóstico:</b> {{ c['diagnostico'] }}</div>
+                            @if (c['prescricao']) {
+                                <div><b>Prescrição:</b> {{ c['prescricao'] }}</div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="consulta-acoes">
+                    <span class="consulta-status" [attr.data-status]="c['status']">{{ rotuloStatus(c['status']) }}</span>
+                    @if (podeCancelar(c)) {
+                        <a href="#" class="consulta-cancelar" (click)="$event.preventDefault(); cancelar(c)">Cancelar</a>
+                    }
+                </div>
+            </div>
+        } @empty {
+            <p class="consulta-vazia">Nenhuma consulta marcada. Para agendar, fale com a recepção da clínica.</p>
+        }
+    </section>
 
     <div class="pets-grid">
         @for (pet of pacientes(); track pet.id) {

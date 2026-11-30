@@ -28,6 +28,15 @@ public class Agendamento {
     @Column(nullable = false, length = 20)
     private String status = "AGENDADO";
 
+    @Column(length = 2000)
+    private String diagnostico;
+
+    @Column(length = 2000)
+    private String prescricao;
+
+    @Column(length = 2000)
+    private String observacoes;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "paciente_id", nullable = false)
     private Paciente paciente;
@@ -43,6 +52,12 @@ public class Agendamento {
     public void setMotivo(String motivo) { this.motivo = motivo; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getDiagnostico() { return diagnostico; }
+    public void setDiagnostico(String diagnostico) { this.diagnostico = diagnostico; }
+    public String getPrescricao() { return prescricao; }
+    public void setPrescricao(String prescricao) { this.prescricao = prescricao; }
+    public String getObservacoes() { return observacoes; }
+    public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
     public Paciente getPaciente() { return paciente; }
     public void setPaciente(Paciente paciente) { this.paciente = paciente; }
     public Veterinario getVeterinario() { return veterinario; }

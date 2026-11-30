@@ -1,0 +1,72 @@
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cabecalho h1 {
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.abas {
+  display: flex;
+  gap: 8px;
+}
+
+.ativa {
+  background: #e3ecff;
+}
+
+.busca {
+  width: 100%;
+  max-width: 420px;
+}
+
+.consulta {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.prontuario {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eceef3;
+  white-space: pre-line;
+}
+
+.rotulo {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.suave,
+.vazio {
+  color: #666;
+}
+
+.centro {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.erro {
+  color: #b3261e;
+}

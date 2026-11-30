@@ -13,8 +13,14 @@
 } @else if (erro()) {
   <p class="erro">{{ erro() }}</p>
 } @else {
+  <mat-form-field appearance="outline" class="busca">
+    <mat-label>Buscar</mat-label>
+    <input matInput [formControl]="filtro" autocomplete="off" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
   <div class="tabela-wrap mat-elevation-z1">
-    <table mat-table [dataSource]="registros()">
+    <table mat-table [dataSource]="visiveis()">
       @for (coluna of entidade().colunas; track coluna.chave) {
         <ng-container [matColumnDef]="coluna.chave">
           <th mat-header-cell *matHeaderCellDef>{{ coluna.titulo }}</th>
@@ -28,23 +34,33 @@
         </ng-container>
       }
 
+      @if (podeEscrever() || podeExcluir()) {
       <ng-container matColumnDef="acoes">
         <th mat-header-cell *matHeaderCellDef class="acoes">Ações</th>
         <td mat-cell *matCellDef="let r" class="acoes">
           @if (podeEscrever()) {
             <button mat-icon-button aria-label="Editar" (click)="abrir(r)"><mat-icon>edit</mat-icon></button>
           }
-          @if (ehVeterinario()) {
+          @if (podeExcluir()) {
             <button mat-icon-button aria-label="Excluir" (click)="excluir(r)"><mat-icon>delete</mat-icon></button>
           }
         </td>
       </ng-container>
+      }
 
       <tr mat-header-row *matHeaderRowDef="colunas()"></tr>
       <tr mat-row *matRowDef="let row; columns: colunas()"></tr>
       <tr class="mat-row" *matNoDataRow>
-        <td class="vazio" [attr.colspan]="colunas().length">Nenhum registro cadastrado.</td>
+        <td class="vazio" [attr.colspan]="colunas().length">Nenhum registro encontrado.</td>
       </tr>
     </table>
+    <mat-paginator
+      [length]="filtrados().length"
+      [pageSize]="tamanho()"
+      [pageIndex]="paginaAtual()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="mudarPagina($event)"
+      showFirstLastButtons
+    ></mat-paginator>
   </div>
 }

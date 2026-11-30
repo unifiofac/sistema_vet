@@ -326,7 +326,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Pedro Almeida\",\n  \"email\": \"pedro{{$timestamp}}@email.com\",\n  \"telefone\": \"(11) 95555-0000\",\n  \"cpf\": \"111.222.333-44\",\n  \"endereco\": \"Rua A, 10\",\n  \"senha\": \"senha123\"\n}",
+              "raw": "{\n  \"nome\": \"Pedro Almeida\",\n  \"email\": \"pedro{{$timestamp}}@email.com\",\n  \"telefone\": \"(11) 95555-0000\",\n  \"cpf\": \"529.982.247-25\",\n  \"endereco\": \"Rua A, 10\",\n  \"senha\": \"senha123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -397,7 +397,7 @@
             "description": "A senha é opcional na edição: se não for enviada, continua a mesma.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Pedro Almeida Jr.\",\n  \"email\": \"pedro.jr{{$timestamp}}@email.com\",\n  \"telefone\": \"(11) 95555-1111\",\n  \"cpf\": \"111.222.333-44\",\n  \"endereco\": \"Rua B, 20\"\n}",
+              "raw": "{\n  \"nome\": \"Pedro Almeida Jr.\",\n  \"email\": \"pedro.jr{{$timestamp}}@email.com\",\n  \"telefone\": \"(11) 95555-1111\",\n  \"cpf\": \"529.982.247-25\",\n  \"endereco\": \"Rua B, 20\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1437,6 +1437,73 @@
           ]
         },
         {
+          "name": "Horários livres por médico (informe a data)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/agendamentos/disponibilidade?data=2030-01-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agendamentos",
+                "disponibilidade"
+              ],
+              "query": [
+                {
+                  "key": "data",
+                  "value": "2030-01-15"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Agenda de um dia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/agendamentos?data=2030-01-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agendamentos"
+              ],
+              "query": [
+                {
+                  "key": "data",
+                  "value": "2030-01-15"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Criar agendamento",
           "request": {
             "method": "POST",
@@ -1636,6 +1703,111 @@
               }
             }
           ]
+        },
+        {
+          "name": "Registrar atendimento (veterinário) - troque o id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agendamentos/1/atendimento",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agendamentos",
+                "1",
+                "atendimento"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnostico\": \"Otite leve\",\n  \"prescricao\": \"Gotas por 7 dias\",\n  \"observacoes\": \"Retorno em 15 dias\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Minhas consultas (login de cliente)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/agendamentos/meus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agendamentos",
+                "meus"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar minha consulta (login de cliente) - troque o id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/agendamentos/meus/1/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "agendamentos",
+                "meus",
+                "1",
+                "cancelar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1654,6 +1826,138 @@
               ],
               "path": [
                 "dashboard"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Folgas, senha e auditoria",
+      "item": [
+        {
+          "name": "Listar folgas e férias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bloqueios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bloqueios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar folga (veterinário)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bloqueios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bloqueios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"veterinarioId\": 1,\n  \"dataInicio\": \"2031-01-10\",\n  \"dataFim\": \"2031-01-12\",\n  \"motivo\": \"Férias\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar minha senha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/senha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "senha"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senhaAtual\": \"senha-atual\",\n  \"novaSenha\": \"nova-senha-123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Auditoria (veterinário)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auditoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auditoria"
               ]
             }
           },

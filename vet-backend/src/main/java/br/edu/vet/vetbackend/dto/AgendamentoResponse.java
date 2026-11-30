@@ -11,12 +11,16 @@ public record AgendamentoResponse(
         Long pacienteId,
         String nomePaciente,
         Long veterinarioId,
-        String nomeVeterinario) {
+        String nomeVeterinario,
+        String diagnostico,
+        String prescricao,
+        String observacoes) {
 
     public static AgendamentoResponse de(Agendamento a) {
         return new AgendamentoResponse(
                 a.getId(), a.getDataHora(), a.getMotivo(), a.getStatus(),
                 a.getPaciente().getId(), a.getPaciente().getNome(),
-                a.getVeterinario().getId(), a.getVeterinario().getNome());
+                a.getVeterinario().getId(), a.getVeterinario().getNome(),
+                a.getDiagnostico(), a.getPrescricao(), a.getObservacoes());
     }
 }
