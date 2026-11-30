@@ -1,0 +1,54 @@
+<div class="cabecalho">
+  <h1>Atendimentos</h1>
+  <div class="abas">
+    <button mat-stroked-button [class.ativa]="aba() === 'AGENDADO'" (click)="aba.set('AGENDADO')">
+      A atender ({{ pendentes() }})
+    </button>
+    <button mat-stroked-button [class.ativa]="aba() === 'CONCLUIDO'" (click)="aba.set('CONCLUIDO')">
+      Prontuários
+    </button>
+  </div>
+</div>
+
+<mat-form-field appearance="outline" class="busca">
+  <mat-label>Buscar por paciente, veterinário ou motivo</mat-label>
+  <input matInput [formControl]="busca" autocomplete="off" />
+  <mat-icon matSuffix>search</mat-icon>
+</mat-form-field>
+
+@if (carregando()) {
+  <div class="centro"><mat-spinner diameter="40"></mat-spinner></div>
+} @else if (erro()) {
+  <p class="erro">{{ erro() }}</p>
+} @else {
+  @for (c of lista(); track c['id']) {
+    <mat-card appearance="outlined" class="consulta">
+      <div class="topo">
+        <div>
+          <strong>{{ c['nomePaciente'] }}</strong>
+          <span class="suave"> · {{ c['dataHora'] | date: 'dd/MM/yyyy HH:mm' }} · {{ c['nomeVeterinario'] }}</span>
+          <div>{{ c['motivo'] }}</div>
+        </div>
+        @if (aba() === 'AGENDADO') {
+          <button mat-flat-button (click)="atender(c)">
+            <mat-icon>assignment</mat-icon>
+            Registrar atendimento
+          </button>
+        }
+      </div>
+      @if (aba() === 'CONCLUIDO') {
+        <div class="prontuario">
+          <div><span class="rotulo">Diagnóstico</span>{{ c['diagnostico'] || 'Não registrado' }}</div>
+          <div><span class="rotulo">Prescrição</span>{{ c['prescricao'] || '—' }}</div>
+          @if (c['observacoes']) {
+            <div><span class="rotulo">Observações</span>{{ c['observacoes'] }}</div>
+          }
+        </div>
+      }
+    </mat-card>
+  } @empty {
+    <p class="vazio">
+      {{ aba() === 'AGENDADO' ? 'Nenhuma consulta aguardando atendimento.' : 'Nenhum atendimento concluído ainda.' }}
+    </p>
+  }
+}

@@ -8,7 +8,16 @@ export const veterinarioGuard: CanActivateFn = () => {
   const usuario = auth.usuario();
 
   if (!usuario) return router.createUrlTree(['/login']);
-  return usuario.tipo === 'veterinario' ? true : router.createUrlTree(['/cliente']);
+  return usuario.tipo !== 'cliente' ? true : router.createUrlTree(['/cliente']);
+};
+
+export const soVeterinarioGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const usuario = auth.usuario();
+
+  if (!usuario) return router.createUrlTree(['/login']);
+  return usuario.tipo === 'veterinario' ? true : router.createUrlTree(['/app/recepcao']);
 };
 
 export const clienteGuard: CanActivateFn = () => {
@@ -17,5 +26,5 @@ export const clienteGuard: CanActivateFn = () => {
   const usuario = auth.usuario();
 
   if (!usuario) return router.createUrlTree(['/login']);
-  return usuario.tipo === 'cliente' ? true : router.createUrlTree(['/veterinario']);
+  return usuario.tipo === 'cliente' ? true : router.createUrlTree(['/app']);
 };

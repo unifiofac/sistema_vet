@@ -1,0 +1,180 @@
+.titulo {
+  font-size: 1.6rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.coluna-detalhe {
+  display: grid;
+  gap: 16px;
+}
+
+.cheio {
+  width: 100%;
+}
+
+.lista-clientes {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.ativo {
+  background: rgba(63, 111, 216, 0.12);
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+  padding-top: 12px;
+}
+
+.larga {
+  grid-column: 1 / -1;
+}
+
+.rotulo {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pet {
+  border: 1px solid #e0e3ea;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.pet-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.pet-topo button {
+  margin-left: auto;
+}
+
+.pet-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+  margin-top: 10px;
+}
+
+.linha-form {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+}
+
+.cresce {
+  flex: 1;
+  min-width: 220px;
+}
+
+.medico {
+  border-top: 1px solid #eceef3;
+  padding: 12px 0;
+}
+
+.medico-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.horarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.horario.escolhido {
+  background: #3f6fd8;
+  color: white;
+}
+
+.resumo {
+  margin-top: 12px;
+  padding: 12px;
+  background: #eef3ff;
+  border-radius: 8px;
+}
+
+.acoes {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.consulta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eceef3;
+}
+
+.consulta .status {
+  margin-left: auto;
+}
+
+.status {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+
+.status[data-status='CONCLUIDO'] {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.status[data-status='CANCELADO'] {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.suave,
+.vazio {
+  color: #666;
+}
+
+.erro {
+  color: #b3261e;
+  margin-top: 8px;
+}
+
+.centro {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+@media (max-width: 960px) {
+  .colunas {
+    grid-template-columns: 1fr;
+  }
+  .dados,
+  .pet-info {
+    grid-template-columns: 1fr;
+  }
+}

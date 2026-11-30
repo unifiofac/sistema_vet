@@ -1,0 +1,7 @@
+[build]
+  base = "vet-frontend"
+  command = "npm ci && npm run build"
+  publish = "dist/vet-frontend/browser"
+
+[build.environment]
+  NODE_VERSION = "22"

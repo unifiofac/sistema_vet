@@ -1,0 +1,177 @@
+<h1 class="titulo">Recepção</h1>
+
+<div class="colunas">
+  <section class="coluna-busca">
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>1. Cliente</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="cheio">
+          <mat-label>Buscar por nome, CPF, telefone ou e-mail</mat-label>
+          <input matInput [formControl]="busca" autocomplete="off" />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        @if (carregandoClientes()) {
+          <div class="centro"><mat-spinner diameter="32"></mat-spinner></div>
+        } @else if (erroClientes()) {
+          <p class="erro">{{ erroClientes() }}</p>
+        } @else {
+          <mat-nav-list class="lista-clientes">
+            @for (c of resultados(); track c['id']) {
+              <a mat-list-item (click)="escolherCliente(c)" [class.ativo]="cliente()?.['id'] === c['id']">
+                <span matListItemTitle>{{ c['nome'] }}</span>
+                <span matListItemLine>{{ c['telefone'] || c['email'] }}</span>
+              </a>
+            } @empty {
+              <p class="vazio">Nenhum cliente encontrado.</p>
+            }
+          </mat-nav-list>
+        }
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <section class="coluna-detalhe">
+    @if (cliente(); as c) {
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Dados do cliente</mat-card-title></mat-card-header>
+        <mat-card-content class="dados">
+          <div><span class="rotulo">Nome</span>{{ c['nome'] }}</div>
+          <div><span class="rotulo">Telefone</span>{{ c['telefone'] || '—' }}</div>
+          <div><span class="rotulo">E-mail</span>{{ c['email'] }}</div>
+          <div><span class="rotulo">CPF</span>{{ c['cpf'] || '—' }}</div>
+          <div class="larga"><span class="rotulo">Endereço</span>{{ c['endereco'] || '—' }}</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>2. Pacientes de {{ c['nome'] }}</mat-card-title></mat-card-header>
+        <mat-card-content>
+          @for (p of pets(); track p['id']) {
+            <div class="pet" [class.ativo]="pet()?.['id'] === p['id']">
+              <div class="pet-topo">
+                <strong>{{ p['nome'] }}</strong>
+                <span>{{ p['especie'] }}{{ p['raca'] ? ' · ' + p['raca'] : '' }} · {{ p['idade'] }} ano(s) · {{ p['peso'] }} kg</span>
+                <button mat-flat-button (click)="escolherPet(p)">
+                  <mat-icon>event</mat-icon>
+                  Agendar consulta
+                </button>
+              </div>
+              <div class="pet-info">
+                <div><span class="rotulo">Alergias</span>{{ p['alergias'] || 'Nenhuma informada' }}</div>
+                <div><span class="rotulo">Medicamentos atuais</span>{{ p['medicamentosAtuais'] || 'Nenhum informado' }}</div>
+                <div class="larga"><span class="rotulo">Histórico médico</span>{{ p['historicoMedico'] || 'Sem registros' }}</div>
+              </div>
+            </div>
+          } @empty {
+            <p class="vazio">Este cliente ainda não tem pacientes cadastrados. Cadastre em Pacientes, no menu.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      @if (pet(); as p) {
+        <mat-card appearance="outlined">
+          <mat-card-header><mat-card-title>3. Agendar consulta de {{ p['nome'] }}</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <div class="linha-form">
+              <mat-form-field appearance="outline">
+                <mat-label>Data</mat-label>
+                <input matInput type="date" [formControl]="data" [min]="hoje" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="cresce">
+                <mat-label>Motivo da consulta</mat-label>
+                <input matInput [formControl]="motivo" maxlength="200" />
+                <mat-error>Informe o motivo</mat-error>
+              </mat-form-field>
+            </div>
+
+            @if (dataPassada()) {
+              <p class="erro">Essa data já passou. Escolha hoje ou uma data futura.</p>
+            } @else if (carregandoHorarios()) {
+              <div class="centro"><mat-spinner diameter="32"></mat-spinner></div>
+            } @else {
+              @for (m of medicos(); track m.veterinarioId) {
+                <div class="medico">
+                  <div class="medico-nome">
+                    <mat-icon>medical_services</mat-icon>
+                    <strong>{{ m.nome }}</strong>
+                    @if (m.especialidade) { <span class="suave">{{ m.especialidade }}</span> }
+                  </div>
+                  <div class="horarios">
+                    @for (h of m.horariosLivres; track h) {
+                      <button mat-stroked-button class="horario" [class.escolhido]="selecionado(m, h)"
+                              (click)="escolherHorario(m, h)">{{ h }}</button>
+                    } @empty {
+                      <span class="suave">Sem horários livres nesta data.</span>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <p class="vazio">Nenhum veterinário cadastrado.</p>
+              }
+            }
+
+            @if (escolha(); as e) {
+              <div class="resumo">
+                {{ p['nome'] }} com <strong>{{ e.medico.nome }}</strong> em
+                <strong>{{ data.value | date: 'dd/MM/yyyy' }}</strong> às <strong>{{ e.hora }}</strong>
+                (duração de 30 minutos)
+              </div>
+            }
+
+            @if (erro()) {
+              <p class="erro">{{ erro() }}</p>
+            }
+
+            <div class="acoes">
+              <button mat-flat-button (click)="confirmar()" [disabled]="!escolha() || salvando()">
+                {{ salvando() ? 'Marcando...' : 'Confirmar agendamento' }}
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined">
+          <mat-card-header><mat-card-title>Consultas de {{ p['nome'] }}</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @for (a of consultasDoPet(); track a['id']) {
+              <div class="consulta">
+                <span><strong>{{ a['dataHora'] | date: 'dd/MM/yyyy HH:mm' }}</strong> · {{ a['nomeVeterinario'] }} · {{ a['motivo'] }}</span>
+                <span class="status" [attr.data-status]="a['status']">{{ rotuloStatus(a['status']) }}</span>
+                @if (a['status'] === 'AGENDADO') {
+                  <button mat-button (click)="cancelar(a)">Cancelar</button>
+                }
+              </div>
+            } @empty {
+              <p class="vazio">Nenhuma consulta registrada.</p>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    } @else {
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <p class="vazio">Escolha um cliente à esquerda para ver os dados, os pacientes e agendar uma consulta.</p>
+        </mat-card-content>
+      </mat-card>
+    }
+  </section>
+</div>
+
+<mat-card appearance="outlined" class="agenda-dia">
+  <mat-card-header>
+    <mat-card-title>Agenda do dia {{ data.value | date: 'dd/MM/yyyy' }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @for (a of agendaDoDia(); track a['id']) {
+      <div class="consulta">
+        <span>
+          <strong>{{ a['dataHora'] | date: 'HH:mm' }}</strong> · {{ a['nomePaciente'] }} · {{ a['nomeVeterinario'] }} · {{ a['motivo'] }}
+        </span>
+        <span class="status" [attr.data-status]="a['status']">{{ rotuloStatus(a['status']) }}</span>
+      </div>
+    } @empty {
+      <p class="vazio">Nenhuma consulta nesta data.</p>
+    }
+  </mat-card-content>
+</mat-card>
